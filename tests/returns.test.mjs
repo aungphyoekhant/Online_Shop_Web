@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+
+const memory = new Map();
+globalThis.localStorage = { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
+const result = await build({ entryPoints: ['src/data/mock-store.ts'], tsconfig: 'tsconfig.app.json', bundle: true, write: false, format: 'esm', platform: 'node', define: { 'import.meta.env.BASE_URL': '"/"' } });
+const store = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
+const orderId = '11111111-1111-4111-8111-111111111111';
+const order = { id: orderId, orderNumber: 'TEST-RETURN', status: 'COMPLETED', currency: 'USD', grandTotal: '49.50', createdAt: new Date().toISOString(), items: [] };
+const saveOrders = (items) => memory.set('stuffsus.demo.orders', JSON.stringify(items));
+const saveReturns = (items) => memory.set('stuffsus.demo.returns', JSON.stringify(items));
+const input = { orderId, reason: 'Item arrived damaged', customerNote: '  Broken on arrival  ' };
+saveOrders([order]);
+const request = store.createReturn(input);
+assert.equal(request.status, 'REQUESTED');
+assert.equal(request.currency, 'USD');
+assert.equal(request.refundAmount, '49.50');
+assert.equal(request.customerNote, 'Broken on arrival');
+assert.equal(store.getReturns()[0].id, request.id);
+assert.throws(() => store.createReturn(input), /already has/);
+const cancelled = store.cancelReturn(request.id);
+assert.equal(cancelled.status, 'CANCELLED');
+assert.throws(() => store.cancelReturn(request.id), /awaiting review/);
+const replacement = store.createReturn(input);
+assert.equal(store.getReturns().length, 2);
+assert.notEqual(replacement.id, request.id);
+for (const status of ['APPROVED', 'RECEIVED', 'REFUNDED', 'COMPLETED']) {
+  saveReturns([{ ...replacement, status }]);
+  assert.throws(() => store.cancelReturn(replacement.id), /awaiting review/);
+  assert.throws(() => store.createReturn(input), /already has/);
+}
+saveReturns([{ ...replacement, status: 'REJECTED' }]);
+assert.equal(store.createReturn(input).status, 'REQUESTED');
+saveReturns([]);
+saveOrders([{ ...order, status: 'AWAITING_PAYMENT' }]);
+assert.throws(() => store.createReturn(input), /completed orders/);
+saveOrders([]);
+assert.throws(() => store.createReturn(input), /not found/);
+saveOrders([order]);
+assert.throws(() => store.createReturn({ ...input, reason: 'bad' }));
+assert.throws(() => store.createReturn({ ...input, customerNote: 'x'.repeat(1001) }));
+assert.throws(() => store.cancelReturn('missing'), /not found/);
+assert.deepEqual(store.getReturns(), []);
+assert.deepEqual(store.getOrders(), [order]);
+localStorage.setItem = () => { throw new Error('Storage unavailable'); };
+assert.throws(() => store.createReturn(input), /Storage unavailable/);
+console.log('Return checks passed: eligibility, duplicate prevention, currency, validation, cancellation rules, persistence, and unchanged orders.');

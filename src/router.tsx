@@ -1,0 +1,33 @@
+import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import { SiteHeader } from '@/components/layout/site-header';
+import { HomePage } from '@/pages/home-page';
+import { ShopPage } from '@/pages/shop-page';
+import { ProductPage } from '@/pages/product-page';
+import { CartPage } from '@/pages/cart-page';
+import { CheckoutPage } from '@/pages/checkout-page';
+import { AccountPage } from '@/pages/account-page';
+import { OrdersPage } from '@/pages/orders-page';
+import { OrderDetailPage } from '@/pages/order-detail-page';
+import { NotificationsPage } from '@/pages/notifications-page';
+import { ReturnsPage } from '@/pages/returns-page';
+import { OrderSuccessPage } from '@/pages/order-success-page';
+import { WishlistPage } from '@/pages/wishlist-page';
+import { ShoppingOverlaysProvider } from '@/components/layout/shopping-overlays';
+import { parseShopSearch } from '@/features/catalog/discovery';
+
+const rootRoute = createRootRoute({ component: () => <ShoppingOverlaysProvider><SiteHeader /><div id="store-content" tabIndex={-1}><Outlet /></div></ShoppingOverlaysProvider> });
+const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage });
+const shopRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shop', validateSearch: parseShopSearch, component: ShopPage });
+const productRoute = createRoute({ getParentRoute: () => rootRoute, path: '/products/$slug', component: ProductPage });
+const cartRoute = createRoute({ getParentRoute: () => rootRoute, path: '/cart', component: CartPage });
+const checkoutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/checkout', component: CheckoutPage });
+const accountRoute = createRoute({ getParentRoute: () => rootRoute, path: '/account', component: AccountPage });
+const ordersRoute = createRoute({ getParentRoute: () => rootRoute, path: '/orders', component: OrdersPage });
+const orderDetailRoute = createRoute({ getParentRoute: () => rootRoute, path: '/orders/$id', component: OrderDetailPage });
+const notificationsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/notifications', component: NotificationsPage });
+const returnsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/returns', component: ReturnsPage });
+const orderSuccessRoute = createRoute({ getParentRoute: () => rootRoute, path: '/order-success/$id', component: OrderSuccessPage });
+const wishlistRoute = createRoute({ getParentRoute: () => rootRoute, path: '/wishlist', component: WishlistPage });
+const routeTree = rootRoute.addChildren([homeRoute, shopRoute, productRoute, cartRoute, checkoutRoute, accountRoute, ordersRoute, orderDetailRoute, notificationsRoute, returnsRoute, orderSuccessRoute, wishlistRoute]);
+export const router = createRouter({ routeTree });
+declare module '@tanstack/react-router' { interface Register { router: typeof router } }

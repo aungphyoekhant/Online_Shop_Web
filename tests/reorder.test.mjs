@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+
+const source = readFileSync(new URL('../src/features/customer/reorder.ts', import.meta.url), 'utf8');
+const javascript = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { buildReorder } = await import(`data:text/javascript;base64,${Buffer.from(javascript).toString('base64')}`);
+const products = [{ id: 'p1', currency: 'USD', variants: [{ id: 'v1', sku: 'ONE' }] }, { id: 'p2', currency: 'USD', variants: [{ id: 'v2', sku: 'TWO' }] }];
+const cart = { id: 'cart', currency: 'USD', items: [{ id: 'existing', variantId: 'v1', quantity: 2, variant: { ...products[0].variants[0], productId: 'p1' } }] };
+const order = { items: [{ productName: 'One', variantId: 'v1', quantity: 3 }, { productName: 'Two', variantId: 'v2', quantity: 1 }] };
+const before = structuredClone(cart);
+const next = buildReorder(cart, order, products, () => 'new-item');
+assert.equal(next.items[0].quantity, 5);
+assert.equal(next.items[1].variant.productId, 'p2');
+assert.equal(next.items[1].quantity, 1);
+assert.deepEqual(cart, before);
+assert.throws(() => buildReorder(cart, { items: [...order.items, { productName: 'Gone', variantId: 'missing', quantity: 1 }] }, products, () => 'unused'), /no longer available/);
+assert.deepEqual(cart, before);
+assert.throws(() => buildReorder(cart, { items: [] }, products, () => ''), /no items/);
+assert.throws(() => buildReorder(cart, { items: [{ ...order.items[0], quantity: 0 }] }, products, () => ''), /invalid quantity/);
+assert.throws(() => buildReorder({ ...cart, currency: 'MMK' }, order, products, () => ''), /currency/);
+assert.equal(buildReorder({ id: 'empty', currency: 'MMK', items: [] }, order, products, () => 'new').currency, 'USD');
+console.log('Buy again checks passed: quantity merge, variant mapping, immutable cart, unavailable products, invalid quantities, empty orders, and currency checks.');

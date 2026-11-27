@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+const result = await build({ entryPoints: ['src/features/catalog/discovery.ts'], tsconfig: 'tsconfig.app.json', bundle: true, write: false, format: 'esm', platform: 'node' });
+const { matchesDiscovery, parseShopSearch, productPrice } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
+const product = { basePrice: '40', currency: 'USD', variants: [{ priceOverride: '20' }], category: { name: 'Drinkware' } };
+assert.equal(productPrice(product), 20);
+assert.equal(matchesDiscovery(product, { maxPrice: 25 }), true);
+assert.equal(matchesDiscovery(product, { maxPrice: 20 }), false);
+assert.equal(matchesDiscovery({ ...product, currency: 'MMK' }, { maxPrice: 25 }), false);
+assert.equal(matchesDiscovery(product, { collection: 'travel' }), true);
+assert.equal(matchesDiscovery(product, { collection: 'desk' }), false);
+assert.equal(matchesDiscovery(product, { collection: 'travel', maxPrice: 15 }), false);
+assert.equal(matchesDiscovery(product, {}), true);
+assert.equal(parseShopSearch({ maxPrice: '25', collection: 'travel' }).maxPrice, 25);
+for (const maxPrice of ['invalid', '-10', 'Infinity', '0', '1000001']) assert.equal(parseShopSearch({ maxPrice }).maxPrice, undefined);
+assert.equal(parseShopSearch({ collection: 'invalid' }).collection, undefined);
+assert.deepEqual(parseShopSearch({ query: 'mug', category: 'Drinkware', maxPrice: '50' }), { query: 'mug', category: 'Drinkware', maxPrice: 50 });
+console.log('Discovery checks passed: budget boundary, variant prices, currency, collection matching, combined filters, and URL validation.');
