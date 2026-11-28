@@ -10,6 +10,7 @@ import { HomeDiscovery, HomeServiceLinks } from '@/components/catalog/home-disco
 import { HomeExperiences } from '@/components/catalog/home-experiences';
 import { ChristmasSurprise } from '@/components/catalog/christmas-surprise';
 import { HomeCustomerPerks } from '@/components/catalog/home-customer-perks';
+import { HomeCelebrations } from '@/components/catalog/home-celebrations';
 import { useClearHistory, useRecentlyViewed, useWishlist } from '@/features/catalog/saved-products';
 
 export function HomePage() {
@@ -44,6 +45,7 @@ export function HomePage() {
       {!isLoading && !isError && products.length > 0 && <HomeDiscovery products={products} />}
       {!isLoading && !isError && products.length > 0 && <HomeExperiences products={products} />}
       {!isLoading && !isError && <ChristmasSurprise products={products} />}
+      {!isLoading && !isError && products.length > 0 && <HomeCelebrations products={products} />}
       {!isLoading && !isError && products.length > 0 && <HomeCustomerPerks products={products} />}
       {!isLoading && !isError && products.length > 0 && <HomePromotions products={products} />}
 

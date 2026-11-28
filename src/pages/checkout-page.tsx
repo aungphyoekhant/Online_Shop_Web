@@ -7,6 +7,8 @@ import { ProtectedPage } from '@/components/auth/protected-page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { quoteCheckoutPromotion } from '@/features/catalog/customer-perks.store';
+import { useCelebrations } from '@/features/catalog/celebrations';
+import { eligiblePurchaseGift, purchaseGiftMinimum } from '@/features/catalog/celebrations.store';
 import { products, getOrders, getReturns } from '@/data/mock-store';
 import { useAddresses, useCart, useCheckout, usePaymentMethods } from '@/features/customer/customer.api';
 import { formatPrice } from '@/lib/utils';
@@ -20,6 +22,7 @@ function CheckoutContent() {
   const navigate = useNavigate();
   const cart = useCart(); const addresses = useAddresses(); const methods = usePaymentMethods();
   const checkout = useCheckout();
+  const celebrations = useCelebrations();
   const [error, setError] = useState('');
   const [coupon, setCoupon] = useState('');
   const [appliedCode, setAppliedCode] = useState('');
@@ -49,6 +52,7 @@ function CheckoutContent() {
   const promotion = appliedCode ? quoteCheckoutPromotion(appliedCode, promotionLines, currency, getOrders(), getReturns()) : null;
   const discount = promotion?.ok ? promotion.discount : 0;
   const finalTotal = Math.round((total - discount) * 100) / 100;
+  const gift = eligiblePurchaseGift(products, finalTotal, currency);
   const displayPrice = (value: number) => new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
   const applyCoupon = () => {
     const quote = quoteCheckoutPromotion(coupon, promotionLines, currency, getOrders(), getReturns());
@@ -79,6 +83,7 @@ function CheckoutContent() {
       <ul className="mt-5 max-h-72 space-y-4 overflow-y-auto pr-1">{items.map((item) => <li key={item.id} className="flex items-center gap-3"><div className="size-14 shrink-0 overflow-hidden rounded-xl bg-neutral-50">{item.product?.images[0]?.url && <img src={item.product.images[0].url} alt="" className="size-full object-contain p-1" />}</div><div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{item.product?.name ?? item.variant.sku}</p><p className="mt-1 text-xs text-neutral-400">Qty {item.quantity}</p></div><span className="text-xs font-semibold tabular-nums">{formatPrice(item.total, currency)}</span></li>)}</ul>
       <div className="checkout-coupon"><label htmlFor="checkout-coupon">Have a promotion code?</label><div><Input id="checkout-coupon" value={coupon} maxLength={40} placeholder="Enter code" autoCapitalize="characters" autoComplete="off" disabled={checkout.isPending} aria-invalid={Boolean(couponError)} aria-describedby="checkout-coupon-feedback" onChange={(event) => { setCoupon(event.target.value); setCouponError(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyCoupon(); } }} /><Button variant="outline" type="button" onClick={applyCoupon} disabled={checkout.isPending || !coupon.trim()}>Apply</Button></div><p id="checkout-coupon-feedback" role="status">{couponError || (promotion && !promotion.ok ? promotion.message : '')}</p>{promotion?.ok && <div className="checkout-coupon-applied"><span><Check size={13} />{promotion.code} applied</span><button type="button" disabled={checkout.isPending} onClick={() => { setAppliedCode(''); setCoupon(''); setCouponError(''); }}>Remove</button></div>}</div>
       <dl className="mt-5 space-y-3 border-t border-neutral-100 pt-5 text-sm"><div className="flex justify-between"><dt className="text-neutral-500">Subtotal</dt><dd>{displayPrice(total)}</dd></div>{discount > 0 && <div className="flex justify-between"><dt className="text-neutral-500">Promotion discount</dt><dd className="text-emerald-700">−{displayPrice(discount)}</dd></div>}<div className="flex justify-between"><dt className="text-neutral-500">Delivery</dt><dd>Included</dd></div><div className="flex items-center justify-between border-t border-neutral-100 pt-4"><dt className="font-semibold">Total</dt><dd className="text-xl font-semibold tabular-nums">{displayPrice(finalTotal)}</dd></div></dl>
+      {gift ? <div className="checkout-gift"><strong>Your complimentary gift</strong><p>{gift.name} · $0.00</p><Link to="/" hash="celebration-gifts">Change gift</Link></div> : currency === 'USD' && finalTotal >= purchaseGiftMinimum ? <div className="checkout-gift"><strong>You’ve unlocked a gift.</strong><Link to="/" hash="celebration-gifts">Choose your complimentary gift</Link></div> : celebrations.data?.selectedGiftId ? <p className="experience-muted">Your gift requires a ${purchaseGiftMinimum} total after discounts. It won’t be included in this order.</p> : null}
       {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>}
       <Button type="submit" disabled={checkout.isPending || !addresses.data?.length || !methods.data?.length} className="mt-6 h-12 w-full gap-2 text-sm">{checkout.isPending ? 'Placing order…' : 'Place order'}<ArrowRight size={16} /></Button>
       <p className="mt-4 text-center text-xs leading-5 text-neutral-400">Review your address and payment method before placing your order.</p>

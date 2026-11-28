@@ -3,6 +3,7 @@ import type { Product } from './catalog.types';
 import type { CustomerReturn, Order } from '@/features/customer/customer.types';
 import { productPrice } from './discovery';
 import { quotePromotion } from './promotions';
+import { quoteCelebrationCoupon } from './celebrations.store';
 
 const giftBoxInputSchema = z.object({ name: z.string().trim().min(2, 'Give your gift box a name.').max(60), message: z.string().trim().max(240), wrap: z.enum(['forest', 'cranberry', 'ivory']), productIds: z.array(z.string().max(100)).min(1, 'Choose at least one product.').max(6, 'Choose up to six products.') });
 const giftBoxSchema = giftBoxInputSchema.extend({ id: z.string(), savedAt: z.string() });
@@ -52,6 +53,8 @@ export function redeemLoyaltyReward(orders: Order[], returns: CustomerReturn[]) 
   return save(value);
 }
 export function quoteCheckoutPromotion(code: string, lines: { amount: number; category?: string }[], currency: string, orders: Order[], returns: CustomerReturn[]) {
+  const celebration = quoteCelebrationCoupon(code, lines, currency, orders);
+  if (celebration) return celebration;
   const reward = getCustomerPerks().rewards.find((reward) => reward.code === code.trim().toUpperCase());
   if (!reward) return quotePromotion(code, lines, currency);
   if (orders.some((order) => order.promotionCode === reward.code)) return { ok: false as const, message: 'This reward code has already been used.' };

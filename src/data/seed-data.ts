@@ -10,7 +10,7 @@ const variant = (id: string, productId: string, sku: string) => ({
   priceOverride: null,
 });
 
-export const seedProducts: Product[] = [
+const catalogueProducts: Product[] = [
   {
     id: "11111111-1111-4111-8111-111111111111",
     name: "Everyday Laptop",
@@ -515,6 +515,7 @@ export const seedDeliveryZones = [
     fee: "0",
   },
 ];
+export const seedProducts: Product[] = catalogueProducts.map((product) => ['classic-coffee-mug', 'sports-duffle-black', 'everyday-water-bottle'].includes(product.slug) ? { ...product, compareAtPrice: product.basePrice, basePrice: (Math.round(Number(product.basePrice) * 85) / 100).toFixed(2) } : product);
 export const seedNotifications = [
   {
     id: "61111111-1111-4111-8111-111111111111",

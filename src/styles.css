@@ -8,6 +8,116 @@
 }
 
 .account-page { min-height: 100vh; padding: 96px 16px 64px; background: #f8f9fa; }
+.home-celebrations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
+.home-celebrations > section { min-width: 0; }
+.festival-motion-control { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; border: 1px solid #e4ddd0; padding: 8px 12px; border-radius: 30px; color: #9a825a; font-size: 10px; background: white; }
+.festival-carousel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; padding: 2px 0 12px; }
+.festival-card { position: relative; isolation: isolate; flex: 0 0 min(82%, 300px); min-height: 250px; overflow: hidden; border-radius: 18px; border: 1px solid #e4dac7; background: #263e38; color: #fff3d7; scroll-snap-align: start; }
+.festival-card[data-festival="tazaungdaing"] { background: #303448; }
+.festival-card[data-festival="christmas"] { background: #4e3633; }
+.festival-card[data-festival="new-year"] { background: #342e3d; }
+.festival-card[data-festival="thingyan"] { background: #264a50; }
+.festival-art { position: relative; height: 155px; overflow: hidden; pointer-events: none; }
+.festival-card > .festival-art { position: absolute; inset: 0 0 auto; height: 108px; }
+.festival-moon { position: absolute; top: 24px; right: 24px; width: 34px; height: 34px; border-radius: 50%; background: #f6dfad; opacity: .7; box-shadow: 0 0 28px #e1bc7226; }
+.festival-light { position: absolute; width: 22px; height: 31px; border-radius: 10px 10px 7px 7px; background: linear-gradient(90deg, #c58b4d, #f2d18b, #be8041); box-shadow: 0 0 16px #efbd6426; animation: festival-sway 6s ease-in-out infinite alternate; }
+.festival-light > i { position: absolute; left: 9px; top: -45px; width: 1px; height: 45px; background: #dfbd7a55; }
+.festival-light > b { position: absolute; bottom: -9px; width: 1px; height: 10px; background: #dfbd7a; left: 11px; }
+.festival-art-balloons .festival-light { bottom: -48px; width: 28px; height: 36px; border-radius: 50% 50% 28% 28%; animation-name: festival-rise; animation-timing-function: linear; }
+.festival-art-balloons .festival-light > i { width: 11px; height: 7px; top: auto; bottom: -7px; left: 9px; border: 1px solid #e0b66c; background: transparent; }
+.festival-art-balloons .festival-light > b { width: 4px; height: 7px; bottom: -3px; left: 12px; border-radius: 60% 60% 30% 30%; background: #ffecab; box-shadow: 0 0 8px #ffc45d; }
+.festival-art-balloons .festival-light:nth-child(3n) { width: 19px; height: 25px; opacity: .5; }
+.festival-art-stars .festival-light { width: 6px; height: 6px; border-radius: 1px; transform: rotate(45deg); animation-name: festival-twinkle; }
+.festival-art-stars .festival-light > i, .festival-art-stars .festival-light > b { display: none; }
+.festival-art-water .festival-light { width: 18px; height: 30px; background: linear-gradient(#b0e1d17a, #6faeae55); border-radius: 70% 70% 70% 8%; box-shadow: none; animation-name: festival-water; }
+.festival-art-water .festival-light :is(i, b) { display: none; }
+.festival-art-christmas .festival-light { width: 19px; height: 22px; border-radius: 3px; background: #a86659; border: 1px solid #c6a46c; }
+.festival-art-christmas .festival-light > i { top: 0; left: 8px; height: 22px; width: 3px; background: #d5bc82; }
+.festival-art-christmas .festival-light > b { left: 0; top: 7px; width: 19px; height: 3px; background: #d5bc82; }
+.festival-candles { display: flex; justify-content: center; gap: 22px; position: absolute; left: 0; right: 0; bottom: 8px; }
+.festival-candles > i { display: block; position: relative; height: 6px; width: 22px; border-radius: 0 0 50% 50%; background: #b88c55; }
+.festival-candles b { position: absolute; width: 5px; height: 12px; background: #ffe8a6; left: 9px; bottom: 5px; border-radius: 50% 50% 35% 35%; box-shadow: 0 0 16px #f3c06a; animation: festival-flame 2s ease-in-out infinite alternate; }
+.festival-card-copy { position: relative; padding: 116px 18px 12px; }
+.festival-card-copy > span { color: #c0ae8a; font-size: 8px; letter-spacing: 1.5px; }
+.festival-card-copy h3 { margin-top: 6px; font-size: 18px; line-height: 1.4; font-weight: 500; }
+.festival-card-copy p { font-size: 10px; line-height: 1.7; color: #d2c8b3; margin-top: 5px; max-width: 260px; }
+.festival-card-copy button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: 10px; color: #eddbb7; margin-top: 5px; }
+.festival-carousel-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 2px; }
+.festival-carousel-footer > span { color: #aaa; font-size: 10px; line-height: 1.7; }
+.festival-carousel-footer > div, .festival-carousel-controls { display: flex; gap: 7px; }
+.festival-carousel-footer button, .festival-carousel-controls button { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid #e4e1d8; border-radius: 50%; background: white; color: #888; }
+.festival-dialog-art { border-radius: 16px; background: #293d3a; overflow: hidden; }
+.festival-dialog-art .festival-art { height: 148px; }
+.festival-unwrap { gap: 8px; }
+.celebration-gift-grid { display: grid; gap: 14px; }
+.celebration-gift-card { position: relative; display: flex; flex-direction: column; align-items: start; min-width: 0; text-align: left; padding: 16px; border: 1px solid #e6e0d3; border-radius: 18px; background: #f7f1e7; }
+.celebration-gift-card.purchase-card { background: #edf1ea; }
+.celebration-gift-card.member-card { background: #f4eeee; }
+.celebration-gift-card h3 { font-size: 16px; line-height: 1.4; font-weight: 500; letter-spacing: -.3px; margin-top: 7px; }
+.celebration-gift-card p { font-size: 10px; line-height: 1.7; color: #999; margin-top: 6px; }
+.celebration-gift-card > span:last-child { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; color: #9b8159; padding-top: 12px; margin-top: auto; }
+.mini-present { position: relative; display: block; width: 58px; height: 54px; margin-bottom: 18px; }
+.mini-present::before { content: ''; position: absolute; bottom: 0; left: 5px; width: 48px; height: 35px; border-radius: 2px 2px 5px 5px; background: #b8877d; }
+.mini-present::after { content: ''; position: absolute; left: 1px; top: 14px; width: 56px; height: 10px; border-radius: 3px; background: #c9968b; }
+.mini-present > i { position: absolute; z-index: 1; left: 25px; bottom: 0; width: 8px; height: 40px; background: #d6bd87; }
+.mini-present > b { position: absolute; left: 12px; top: 4px; width: 32px; height: 12px; border: 4px solid #d6bd87; border-radius: 50% 50% 0 0; }
+.purchase-card .mini-present::before { background: #597564; }
+.purchase-card .mini-present::after { background: #728f7c; }
+.celebration-gift-card:hover .mini-present, .celebration-gift-card:focus-visible .mini-present { animation: christmas-nudge 1s ease-in-out 1; }
+.member-envelope-art { display: grid; place-items: center; height: 54px; width: 58px; color: #b09570; margin-bottom: 18px; }
+.celebration-panel-art { display: flex; align-items: center; gap: 24px; border-radius: 16px; background: #f7f1e5; padding: 20px; color: #bd9a66; }
+.celebration-panel-art .mini-present { margin: 0 0 0 auto; }
+.celebration-panel-art .mini-present::after, .celebration-panel-art .mini-present > b { transition: transform .6s ease, opacity .6s ease; }
+.celebration-panel-art.is-open .mini-present::after, .celebration-panel-art.is-open .mini-present > b { transform: translateY(-20px) rotate(-18deg); opacity: .3; }
+.celebration-envelope.is-open > svg { animation: experience-enter .5s ease-out; }
+.festival-dialog-art[data-open="true"] .festival-light { animation: festival-unwrapped .7s ease-out forwards; }
+@keyframes festival-unwrapped { to { transform: translateY(-45px) scale(.6); opacity: 0; } }
+.birthday-fields { display: grid; grid-template-columns: minmax(0, 1fr) 94px; gap: 12px; }
+.birthday-fields label { display: grid; gap: 8px; font-size: 11px; color: #999; }
+.birthday-fields svg { pointer-events: none; }
+.celebration-coupon { background: #f8f3e9; border: 1px dashed #ccb98e; border-radius: 16px; padding: 20px; animation: experience-enter .35s ease-out; }
+.celebration-coupon > .account-eyebrow { display: flex; align-items: center; gap: 7px; }
+.celebration-coupon h3 { margin-top: 12px; }
+.celebration-coupon > p { font-size: 11px; color: #a18d6a; line-height: 1.8; margin-top: 9px; }
+.celebration-coupon > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #e6dcc7; margin-top: 18px; padding-top: 14px; }
+.celebration-coupon strong { font-size: 12px; font-weight: 500; letter-spacing: .6px; overflow-wrap: anywhere; }
+.celebration-coupon button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 11px; color: #8d744b; }
+.celebration-coupon > small { display: block; font-size: 9px; color: #aaa08e; margin-top: 10px; }
+.celebration-coupon [role="status"]:empty { display: none; }
+.celebration-envelope { display: grid; justify-items: center; gap: 14px; padding: 28px; border: 1px solid #dfceb0; border-radius: 16px; background: #eee3cf; color: #ab8c58; }
+.celebration-envelope span { font-size: 8px; letter-spacing: 1.7px; }
+.purchase-gift-progress { display: grid; gap: 12px; padding: 18px; border-radius: 14px; background: #f1f4ee; font-size: 12px; color: #7c9075; }
+.purchase-gift-progress progress { width: 100%; height: 7px; accent-color: #71856a; }
+.purchase-gift-progress small { font-size: 9px; line-height: 1.7; color: #9caa96; }
+.purchase-gift-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.purchase-gift-options button { display: grid; justify-items: center; align-content: start; gap: 10px; text-align: center; padding: 14px; border: 1px solid #e6e3db; border-radius: 14px; background: #faf9f6; }
+.purchase-gift-options button[aria-pressed="true"] { border-color: #96a68a; background: #f0f4eb; }
+.purchase-gift-options img { width: 70px; height: 76px; object-fit: contain; mix-blend-mode: multiply; }
+.purchase-gift-options span { font-size: 11px; line-height: 1.6; }
+.purchase-gift-options small { display: flex; align-items: center; gap: 5px; font-size: 9px; color: #9b8d70; }
+.spotlight-carousel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 2px 0 12px; }
+.spotlight-carousel > div { width: 190px; min-width: 0; flex-shrink: 0; scroll-snap-align: start; }
+.spotlight-carousel article > a { aspect-ratio: 1.2; }
+.spotlight-carousel article > a img { padding: 16px; }
+.spotlight-carousel article > div > div:first-child { flex-wrap: wrap; }
+.spotlight-carousel article > div > div:first-child > a { max-width: 100%; }
+.spotlight-saving { text-align: center; margin-top: 10px; font-size: 11px; color: #899676; }
+.checkout-gift { display: grid; gap: 8px; padding: 16px; border: 1px solid #dce5d4; border-radius: 14px; background: #f4f7f0; margin-top: 20px; }
+.checkout-gift strong { font-size: 12px; font-weight: 500; color: #74866a; }
+.checkout-gift p, .checkout-gift a { font-size: 11px; color: #999; }
+.checkout-gift a { min-height: 32px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.home-celebrations button { cursor: pointer; }
+.home-celebrations button:disabled { cursor: not-allowed; opacity: .45; }
+.home-celebrations :is(button, a):focus-visible { outline: 2px solid #bda06b; outline-offset: 4px; }
+[data-motion="paused"] :is(.festival-light, .festival-candles b) { animation-play-state: paused; }
+@keyframes festival-sway { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(4px); } }
+@keyframes festival-rise { 0% { transform: translateY(0) rotate(-5deg); opacity: 0; } 15% { opacity: .8; } 85% { opacity: .75; } 100% { transform: translateY(-250px) rotate(7deg); opacity: 0; } }
+@keyframes festival-twinkle { from { opacity: .2; transform: scale(.6) rotate(45deg); } to { opacity: .9; transform: scale(1.3) rotate(45deg); } }
+@keyframes festival-water { from { transform: rotate(-30deg) translateY(-10px); opacity: .4; } to { transform: rotate(-15deg) translateY(14px); opacity: .7; } }
+@keyframes festival-flame { from { transform: scale(.85) rotate(-5deg); opacity: .7; } to { transform: scale(1) rotate(5deg); opacity: 1; } }
+@media (min-width: 640px) { .celebration-gift-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .spotlight-carousel > div { width: 215px; } }
+@media (max-width: 639px) { .festival-light:nth-of-type(n+8) { display: none; } .celebration-gift-card { padding: 15px 15px 15px 80px; min-height: 144px; } .celebration-gift-card > .mini-present, .celebration-gift-card > .member-envelope-art { position: absolute; left: 16px; top: 24px; transform: scale(.75); transform-origin: top left; } .celebration-gift-card h3 { font-size: 15px; } .festival-card { min-height: 250px; } }
+@media (prefers-reduced-motion: reduce) { .festival-light, .festival-candles b, .celebration-coupon, .celebration-gift-card:hover .mini-present, .festival-dialog-art[data-open="true"] .festival-light, .celebration-envelope.is-open > svg { animation: none; } .celebration-panel-art .mini-present::after, .celebration-panel-art .mini-present > b { transition: none; } .festival-art-balloons .festival-light { bottom: 15px; transform: none; opacity: .7; } .festival-art-balloons .festival-light:nth-child(2n) { bottom: 70px; } }
 .perks-entry-grid > button:last-child { background: #f7f3e9; }
 .perks-textarea { width: 100%; resize: vertical; border: 1px solid #e4e1d9; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 12px; line-height: 1.8; background: white; }
 .perks-search { position: relative; }
@@ -153,6 +263,7 @@
 .experience-dialog header h2 { margin-top: 7px; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -.5px; }
 .experience-dialog header > button { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid #e9e9e9; border-radius: 50%; color: #999; }
 .experience-dialog-body { display: flex; flex-direction: column; gap: 18px; padding: 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.experience-dialog-body > * { flex-shrink: 0; }
 .experience-dialog-body h3 { font-size: 17px; line-height: 1.4; font-weight: 500; letter-spacing: -.3px; }
 .experience-muted { font-size: 11px; line-height: 1.8; color: #999; }
 .experience-dialog-body > button { min-height: 42px; align-self: start; gap: 8px; }

@@ -8,6 +8,7 @@ import {
 import type { Product } from "@/features/catalog/catalog.types";
 import { buildReorder } from '@/features/customer/reorder';
 import { quoteCheckoutPromotion } from '@/features/catalog/customer-perks.store';
+import { eligiblePurchaseGift } from '@/features/catalog/celebrations.store';
 import { addressInputSchema, profileInputSchema, returnInputSchema, userSchema } from '@/features/customer/customer.types';
 import type { z } from 'zod';
 import type {
@@ -186,6 +187,9 @@ export const createOrder = (input: {
   if (promotion && !promotion.ok) throw new Error(promotion.message);
   const discount = promotion?.ok ? promotion.discount : 0;
   const grandTotal = Math.round((subtotal - discount) * 100) / 100;
+  const gift = eligiblePurchaseGift(products, grandTotal, cart.currency);
+  const giftVariant = gift?.variants[0];
+  if (gift && giftVariant) items.push({ id: crypto.randomUUID(), productName: `${gift.name} · Complimentary gift`, quantity: 1, unitPrice: '0.00', lineTotal: '0.00', imageUrl: gift.images[0]?.url, productId: gift.id, variantId: giftVariant.id, sku: giftVariant.sku });
   const order = {
     id: crypto.randomUUID(),
     orderNumber: `DEMO-${Date.now().toString().slice(-8)}`,

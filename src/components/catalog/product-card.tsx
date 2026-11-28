@@ -19,6 +19,8 @@ export function ProductCard({ product, badge }: { product: Product; badge?: stri
     product.images.find((item) => item.isPrimary)?.url ??
     product.images[0]?.url;
   const price = product.variants[0]?.priceOverride ?? product.basePrice;
+  const originalPrice = Number(product.compareAtPrice ?? 0);
+  const discountPercent = originalPrice > Number(price) ? Math.round((1 - Number(price) / originalPrice) * 100) : 0;
   const variantId = product.variants[0]?.id;
 
   const add = () => {
@@ -35,7 +37,7 @@ export function ProductCard({ product, badge }: { product: Product; badge?: stri
         className="relative block aspect-[.88] overflow-hidden rounded-xl bg-[#f1f1f1]"
       >
         <span className={`absolute right-2 z-10 rounded-full bg-[#e75c61] px-3 py-1 text-[9px] font-semibold uppercase tracking-[.12em] text-white ${badge ? 'bottom-2' : 'top-2'}`}>
-          {badge ?? (product.isFeatured ? 'New' : product.category?.name ?? 'Find')}
+          {badge ?? (discountPercent ? `${discountPercent}% off` : product.isFeatured ? 'New' : product.category?.name ?? 'Find')}
         </span>
         {image ? (
           <img
@@ -60,6 +62,7 @@ export function ProductCard({ product, badge }: { product: Product; badge?: stri
           </Link>
           <span className="shrink-0 text-[12px] font-bold">
             {formatPrice(price, product.currency)}
+            {discountPercent > 0 && <del className="block text-right text-[10px] font-normal text-neutral-400">{formatPrice(originalPrice, product.currency)}</del>}
           </span>
         </div>
         <div
