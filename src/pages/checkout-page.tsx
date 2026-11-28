@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { ProtectedPage } from '@/components/auth/protected-page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { quotePromotion } from '@/features/catalog/promotions';
-import { products } from '@/data/mock-store';
+import { quoteCheckoutPromotion } from '@/features/catalog/customer-perks.store';
+import { products, getOrders, getReturns } from '@/data/mock-store';
 import { useAddresses, useCart, useCheckout, usePaymentMethods } from '@/features/customer/customer.api';
 import { formatPrice } from '@/lib/utils';
 
@@ -46,12 +46,12 @@ function CheckoutContent() {
   const total = items.reduce((sum, item) => sum + item.total, 0);
   const currency = cart.data.currency;
   const promotionLines = items.map((item) => ({ amount: item.total, category: item.product?.category?.name }));
-  const promotion = appliedCode ? quotePromotion(appliedCode, promotionLines, currency) : null;
+  const promotion = appliedCode ? quoteCheckoutPromotion(appliedCode, promotionLines, currency, getOrders(), getReturns()) : null;
   const discount = promotion?.ok ? promotion.discount : 0;
   const finalTotal = Math.round((total - discount) * 100) / 100;
   const displayPrice = (value: number) => new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
   const applyCoupon = () => {
-    const quote = quotePromotion(coupon, promotionLines, currency);
+    const quote = quoteCheckoutPromotion(coupon, promotionLines, currency, getOrders(), getReturns());
     if (!quote.ok) { setCouponError(quote.message); return; }
     setAppliedCode(quote.code); setCoupon(quote.code); setCouponError('');
   };

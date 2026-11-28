@@ -14,6 +14,8 @@ import { OrderSuccessPage } from '@/pages/order-success-page';
 import { WishlistPage } from '@/pages/wishlist-page';
 import { ShoppingOverlaysProvider } from '@/components/layout/shopping-overlays';
 import { parseShopSearch } from '@/features/catalog/discovery';
+import { GiftListPage } from '@/pages/gift-list-page';
+import { parseGiftShareSearch } from '@/features/catalog/customer-perks.store';
 
 const rootRoute = createRootRoute({ component: () => <ShoppingOverlaysProvider><SiteHeader /><div id="store-content" tabIndex={-1}><Outlet /></div></ShoppingOverlaysProvider> });
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage });
@@ -28,6 +30,7 @@ const notificationsRoute = createRoute({ getParentRoute: () => rootRoute, path: 
 const returnsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/returns', component: ReturnsPage });
 const orderSuccessRoute = createRoute({ getParentRoute: () => rootRoute, path: '/order-success/$id', component: OrderSuccessPage });
 const wishlistRoute = createRoute({ getParentRoute: () => rootRoute, path: '/wishlist', component: WishlistPage });
-const routeTree = rootRoute.addChildren([homeRoute, shopRoute, productRoute, cartRoute, checkoutRoute, accountRoute, ordersRoute, orderDetailRoute, notificationsRoute, returnsRoute, orderSuccessRoute, wishlistRoute]);
+const giftListRoute = createRoute({ getParentRoute: () => rootRoute, path: '/gift-list', validateSearch: parseGiftShareSearch, component: GiftListPage });
+const routeTree = rootRoute.addChildren([homeRoute, shopRoute, productRoute, cartRoute, checkoutRoute, accountRoute, ordersRoute, orderDetailRoute, notificationsRoute, returnsRoute, orderSuccessRoute, wishlistRoute, giftListRoute]);
 export const router = createRouter({ routeTree });
 declare module '@tanstack/react-router' { interface Register { router: typeof router } }

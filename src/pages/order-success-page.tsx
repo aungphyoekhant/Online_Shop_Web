@@ -1,7 +1,11 @@
 import { Link, useParams } from '@tanstack/react-router';
-import { Check, PackageCheck } from 'lucide-react';
-import { useOrder } from '@/features/customer/customer.api';
+import { ArrowRight, PackageCheck } from 'lucide-react';
+import { useCurrentUser, useOrder } from '@/features/customer/customer.api';
 import { Button } from '@/components/ui/button';
-import { formatPrice } from '@/lib/utils';
-
-export function OrderSuccessPage() { const { id } = useParams({ from: '/order-success/$id' }); const { data: order, isLoading } = useOrder(id); if (isLoading) return <main className="mx-auto max-w-[700px] px-4 pt-40 text-center">Preparing your order…</main>; return <main className="mx-auto max-w-[700px] px-4 pb-24 pt-40 text-center sm:px-12"><div className="mx-auto grid size-16 place-items-center rounded-full bg-[#d8b06a] text-[#11100f]"><Check size={28} strokeWidth={3} /></div><p className="mt-7 text-xs uppercase tracking-[.22em] text-black/45">Order confirmed</p><h1 className="mt-3 text-4xl font-bold tracking-tight">Thank you for your order.</h1>{order && <><p className="mt-4 text-sm text-black/55">Your order <b>{order.orderNumber}</b> is ready for payment review.</p><div className="mx-auto mt-8 flex max-w-md items-center justify-between border-y border-black/10 py-4 text-sm"><span>Total</span><b>{formatPrice(order.grandTotal, order.currency)}</b></div><div className="mt-8 flex flex-wrap justify-center gap-3"><Link to="/orders/$id" params={{ id }}><Button><PackageCheck size={15} className="mr-2" />Track order</Button></Link><Link to="/shop"><Button variant="outline">Continue shopping</Button></Link></div></>}</main>; }
+import { OrderCelebration } from '@/components/catalog/order-celebration';
+export function OrderSuccessPage() {
+  const { id } = useParams({ from: '/order-success/$id' });
+  const order = useOrder(id);
+  const user = useCurrentUser();
+  return <main className="order-success-page">{order.isLoading ? <p role="status">Preparing your order…</p> : order.isError ? <div role="alert"><h1>Couldn’t load this order.</h1><Button onClick={() => void order.refetch()}>Try again</Button></div> : !order.data ? <div className="perks-empty"><h1>Order not found</h1><Link to="/orders">Back to your orders</Link></div> : <><OrderCelebration name={user.data?.displayName} orderNumber={order.data.orderNumber} /><div className="order-success-summary"><span>Order total</span><strong>{new Intl.NumberFormat('en', { style: 'currency', currency: order.data.currency }).format(Number(order.data.grandTotal))}</strong></div><div className="order-success-next"><span className="account-eyebrow">WHAT HAPPENS NEXT</span><h2>Your order, one step at a time.</h2><p>Open your order to review its status, payment instructions, and delivery details. Loyalty points are earned after the order is completed.</p><Link to="/orders/$id" params={{ id }}><PackageCheck size={15} />View order details<ArrowRight size={14} /></Link></div><div className="experience-actions"><Link to="/shop" search={{}}>Continue shopping<ArrowRight size={14} /></Link><Link to="/" hash="home-customer-perks">Explore your rewards<ArrowRight size={14} /></Link></div></>}</main>;
+}

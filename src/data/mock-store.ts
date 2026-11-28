@@ -7,7 +7,7 @@ import {
 } from "./seed-data";
 import type { Product } from "@/features/catalog/catalog.types";
 import { buildReorder } from '@/features/customer/reorder';
-import { quotePromotion } from '@/features/catalog/promotions';
+import { quoteCheckoutPromotion } from '@/features/catalog/customer-perks.store';
 import { addressInputSchema, profileInputSchema, returnInputSchema, userSchema } from '@/features/customer/customer.types';
 import type { z } from 'zod';
 import type {
@@ -182,7 +182,7 @@ export const createOrder = (input: {
     };
   });
   const subtotal = items.reduce((sum, item) => sum + Number(item.lineTotal), 0);
-  const promotion = input.promotionCode?.trim() ? quotePromotion(input.promotionCode, items.map((item) => ({ amount: Number(item.lineTotal), category: products.find((product) => product.id === item.productId)?.category?.name })), cart.currency) : null;
+  const promotion = input.promotionCode?.trim() ? quoteCheckoutPromotion(input.promotionCode, items.map((item) => ({ amount: Number(item.lineTotal), category: products.find((product) => product.id === item.productId)?.category?.name })), cart.currency, getOrders(), getReturns()) : null;
   if (promotion && !promotion.ok) throw new Error(promotion.message);
   const discount = promotion?.ok ? promotion.discount : 0;
   const grandTotal = Math.round((subtotal - discount) * 100) / 100;
