@@ -78,7 +78,7 @@ function PreferenceGame({ products, close }: { products: Product[]; close: () =>
   return <><p className="experience-muted">{done ? 'Your style edit' : `Round ${votes.length + 1} of ${rounds}`} · No wrong answers.</p>{done ? <><h3>Your choices, your kind of finds.</h3><p className="experience-muted">Suggestions from the categories you picked.</p><Results products={recommendProducts(products, votes, Infinity, 'value')} close={close} /><Button variant="outline" onClick={() => setVotes([])}>Play again</Button></> : <><h3>Which one feels more you?</h3><div className="experience-versus">{pair.map((product) => <button key={product.id} onClick={() => setVotes([...votes, product.category?.name ?? ''])}>{product.images[0]?.url && <img src={product.images[0].url} alt="" />}<strong>{product.name}</strong><span>{price(product)}</span><small>Pick this one<Heart size={12} /></small></button>)}</div>{votes.length > 0 && <Button variant="outline" onClick={() => setVotes(votes.slice(0, -1))}>Previous choice</Button>}</>}</>;
 }
 
-const previews = [{ id: 'desk', title: 'The desk reset', category: 'Accessories' }, { id: 'travel', title: 'A weekend away', category: 'Outdoor' }, { id: 'audio', title: 'Soundtrack essentials', category: 'Audio' }] as const;
+const previews = [{ id: 'desk', title: 'The desk reset', category: 'Monitors' }, { id: 'travel', title: 'A weekend away', category: 'Outdoor' }, { id: 'audio', title: 'Soundtrack essentials', category: 'Audio' }] as const;
 function CollectionPreviews({ products, close }: { products: Product[]; close: () => void }) {
   const [reminders, setReminders] = useState(getCollectionReminders);
   const [message, setMessage] = useState('');
