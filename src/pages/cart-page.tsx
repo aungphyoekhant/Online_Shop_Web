@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, ChevronRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Minus, Plus, Trash2 } from 'lucide-react';
+import { PiShoppingCartThin as ShoppingBag } from 'react-icons/pi';
 import { ProtectedPage } from '@/components/auth/protected-page';
 import { Button } from '@/components/ui/button';
 import { useCart, useCartItemMutation } from '@/features/customer/customer.api';
@@ -7,7 +8,7 @@ import { products } from '@/data/mock-store';
 import { formatPrice } from '@/lib/utils';
 
 const linkButton = 'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-neutral-950 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2';
-const quantityButton = 'grid size-10 place-items-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2';
+const quantityButton = 'grid size-10 cursor-pointer place-items-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2';
 
 function CartContent() {
   const { data, isLoading, isError, refetch } = useCart();

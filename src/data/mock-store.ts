@@ -148,6 +148,15 @@ export const removeAddress = (id: string) => {
 export const getOrders = () => read<Order[]>(keys.orders, []);
 export const getOrder = (id: string) =>
   getOrders().find((order) => order.id === id);
+export const cancelOrder = (id: string) => {
+  const orders = getOrders();
+  const order = orders.find((item) => item.id === id);
+  if (!order) throw new Error('Order not found.');
+  if (!['PENDING', 'AWAITING_PAYMENT', 'CONFIRMED'].includes(order.status)) throw new Error('This order can no longer be cancelled.');
+  const updated = { ...order, status: 'CANCELLED' };
+  write(keys.orders, orders.map((item) => item.id === id ? updated : item));
+  return updated;
+};
 export const reorder = (id: string) => {
   const order = getOrder(id);
   if (!order) throw new Error('Order not found.');

@@ -11,6 +11,7 @@ import { HomeExperiences } from '@/components/catalog/home-experiences';
 import { ChristmasSurprise } from '@/components/catalog/christmas-surprise';
 import { HomeCustomerPerks } from '@/components/catalog/home-customer-perks';
 import { HomeCelebrations } from '@/components/catalog/home-celebrations';
+import { HomeExcitement } from '@/components/catalog/home-excitement';
 import { useClearHistory, useRecentlyViewed, useWishlist } from '@/features/catalog/saved-products';
 
 export function HomePage() {
@@ -48,6 +49,7 @@ export function HomePage() {
       {!isLoading && !isError && products.length > 0 && <HomeCelebrations products={products} />}
       {!isLoading && !isError && products.length > 0 && <HomeCustomerPerks products={products} />}
       {!isLoading && !isError && products.length > 0 && <HomePromotions products={products} />}
+      {!isLoading && !isError && products.length > 0 && <HomeExcitement products={products} />}
 
       <section aria-labelledby="home-picks">
         <div className="mb-5 flex items-end justify-between gap-3"><div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.18em] text-[#947449]">The collection</p><h2 id="home-picks" className="text-2xl font-semibold tracking-tight">Picked for your everyday</h2></div><Link to="/shop" search={{}} className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-neutral-500">Shop all<ArrowRight size={14} /></Link></div>
@@ -70,6 +72,6 @@ export function HomePage() {
       <HomeServiceLinks />
       <NewsletterSection />
     </main>
-    <footer id="footer" className="border-t border-neutral-200/70 bg-white"><div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-5 px-4 py-8 sm:flex-row sm:items-center sm:px-6"><div><Link to="/" className="text-xl font-bold tracking-tight">Stuffsus<span className="text-[#a58350]">.</span></Link><p className="mt-2 text-xs text-neutral-400">Thoughtful finds for your everyday.</p></div><nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-xs text-neutral-500"><Link to="/shop" search={{}}>Shop</Link><Link to="/account">My account</Link><Link to="/orders">Orders</Link><Link to="/returns">Returns</Link></nav></div></footer>
+    <footer id="footer" className="border-t border-neutral-200/70 bg-white"><div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-7 px-4 py-8 sm:px-6 md:flex-row md:items-start"><div><Link to="/" className="text-xl font-bold tracking-tight">Stuffsus<span className="text-[#a58350]">.</span></Link><p className="mt-2 text-xs text-neutral-400">Thoughtful finds for your everyday.</p></div><nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-10 gap-y-3 text-xs text-neutral-500 sm:grid-cols-4"><Link to="/help">Help Center</Link><Link to="/track-order">Track Order</Link><Link to="/rewards">Rewards</Link><Link to="/gift-cards">Gift Cards</Link><Link to="/deals">Deals</Link><Link to="/collections">Collections</Link><Link to="/contact">Contact</Link><Link to="/about">About</Link><Link to="/shop" search={{}}>Shop</Link><Link to="/account">My account</Link><Link to="/orders">Orders</Link><Link to="/returns">Returns</Link></nav></div></footer>
   </div>;
 }

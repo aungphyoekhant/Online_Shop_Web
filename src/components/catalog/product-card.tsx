@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, LoaderCircle, ShoppingBag, Star } from "lucide-react";
+import { Heart, LoaderCircle, Star } from "lucide-react";
+import { PiShoppingCartThin } from 'react-icons/pi';
 import { useToggleWishlist, useWishlist } from '@/features/catalog/saved-products';
 import type { Product } from "@/features/catalog/catalog.types";
 import { formatPrice } from "@/lib/utils";
@@ -88,9 +89,9 @@ export function ProductCard({ product, badge }: { product: Product; badge?: stri
                 className="hidden animate-spin motion-reduce:animate-none sm:block"
               />
             ) : (
-              <ShoppingBag
+              <PiShoppingCartThin
                 aria-hidden="true"
-                size={13}
+                size={17}
                 className="hidden sm:block"
               />
             )}

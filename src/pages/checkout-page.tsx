@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, CreditCard, MapPin, ShoppingBag, StickyNote } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, CreditCard, LockKeyhole, MapPin, ShieldCheck, StickyNote, Truck, WalletCards } from 'lucide-react';
+import { PiShoppingCartThin as ShoppingBag } from 'react-icons/pi';
+import { RiVisaLine } from 'react-icons/ri';
+import { SiMastercard } from 'react-icons/si';
+import { GrPaypal } from 'react-icons/gr';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ProtectedPage } from '@/components/auth/protected-page';
@@ -27,6 +31,12 @@ function CheckoutContent() {
   const [coupon, setCoupon] = useState('');
   const [appliedCode, setAppliedCode] = useState('');
   const [couponError, setCouponError] = useState('');
+  const [paymentBrand, setPaymentBrand] = useState<'visa' | 'mastercard' | 'paypal'>('visa');
+  const [deliverySpeed, setDeliverySpeed] = useState<'standard' | 'express'>('standard');
+  const [reviewed, setReviewed] = useState(false);
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardName, setCardName] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
   const { register, handleSubmit, getValues, setValue } = useForm<CheckoutValues>({ defaultValues: { customerNote: '' } });
   useEffect(() => {
     if (!getValues('shippingAddressId') && addresses.data?.length) setValue('shippingAddressId', (addresses.data.find((address) => address.isDefault) ?? addresses.data[0]).id);
@@ -70,9 +80,14 @@ function CheckoutContent() {
 
       <section className={surface}>
         <h2 className="mb-5 flex items-center gap-3 text-base font-semibold"><span className="grid size-9 place-items-center rounded-xl bg-neutral-100"><CreditCard size={17} /></span>Payment method</h2>
+        <div className="checkout-payment-brands" role="group" aria-label="Card payment type">{([{ id: 'visa', label: 'VISA', icon: <RiVisaLine /> }, { id: 'mastercard', label: 'Mastercard', icon: <SiMastercard /> }, { id: 'paypal', label: 'PayPal', icon: <GrPaypal /> }] as const).map((brand) => <button key={brand.id} type="button" aria-pressed={paymentBrand === brand.id} onClick={() => setPaymentBrand(brand.id)}><strong className={`payment-brand-${brand.id}`}>{brand.icon}</strong><span>{brand.label}</span></button>)}</div>
+        {paymentBrand !== 'paypal' && <div className="checkout-card-form"><div className={`checkout-card-visual checkout-card-${paymentBrand}`}><div className="checkout-card-top"><span className="checkout-card-chip" /><span className="checkout-card-contactless">)))</span></div><strong>{cardNumber.replace(/\d(?=(?:\D*\d){4})/g, '•').replace(/(.{4})/g, '$1 ').trim() || '•••• •••• •••• 4242'}</strong><div className="checkout-card-bottom"><span>{cardName || 'CARDHOLDER NAME'}</span><span>{cardExpiry || 'MM / YY'}</span><b>{paymentBrand === 'visa' ? <RiVisaLine /> : <SiMastercard />}</b></div></div><label>Card number<input inputMode="numeric" value={cardNumber} onChange={(event) => setCardNumber(event.target.value.replace(/\D/g, '').slice(0, 16))} placeholder={paymentBrand === 'visa' ? '4242 4242 4242 4242' : '5555 5555 5555 4444'} autoComplete="cc-number" /></label><label>Cardholder name<input value={cardName} onChange={(event) => setCardName(event.target.value.toUpperCase().slice(0, 28))} placeholder="Name on card" autoComplete="cc-name" /></label><div><label>Expiry date<input value={cardExpiry} onChange={(event) => setCardExpiry(event.target.value.slice(0, 5))} placeholder="MM / YY" autoComplete="cc-exp" /></label><label>CVV<input inputMode="numeric" placeholder="123" autoComplete="cc-csc" /></label></div><label className="checkout-save-card"><input type="checkbox" />Save this card for next time</label></div>}
+        {paymentBrand === 'paypal' && <div className="checkout-paypal-note"><WalletCards size={18} /><span>Continue securely with PayPal after reviewing your order.</span></div>}
         <fieldset className="space-y-3"><legend className="sr-only">Choose payment method</legend>{methods.data?.map((method) => <label key={method.id} className={choice}><input type="radio" value={method.id} {...register('paymentMethodId')} className="mt-1 size-4 shrink-0 accent-neutral-950" /><span className="min-w-0"><span className="block text-sm font-semibold">{method.name}</span><span className="mt-1 block text-xs leading-5 text-neutral-500">{method.instructions}</span>{method.accountNumber && <span className="mt-2 block text-xs font-medium text-neutral-600">{method.accountName} · {method.accountNumber}</span>}</span></label>)}</fieldset>
         {!methods.data?.length && <p className="text-sm text-neutral-500">No payment methods are available.</p>}
       </section>
+
+      <section className={surface}><h2 className="mb-5 flex items-center gap-3 text-base font-semibold"><span className="grid size-9 place-items-center rounded-xl bg-neutral-100"><Truck size={17} /></span>Delivery method</h2><div className="checkout-delivery-options"><label className={choice}><input type="radio" checked={deliverySpeed === 'standard'} onChange={() => setDeliverySpeed('standard')} /><span><strong>Standard delivery</strong><small>Arrives in 2–4 business days · Included</small></span></label><label className={choice}><input type="radio" checked={deliverySpeed === 'express'} onChange={() => setDeliverySpeed('express')} /><span><strong>Express delivery</strong><small>Arrives tomorrow · Demo upgrade</small></span></label></div><p className="checkout-delivery-note">Estimated arrival updates after your order is confirmed.</p></section>
 
       <section className={surface}><label htmlFor="checkout-note" className="flex items-center gap-3 text-sm font-semibold"><StickyNote size={17} />Order note <span className="text-xs font-normal text-neutral-400">Optional</span></label><textarea id="checkout-note" {...register('customerNote')} maxLength={500} rows={3} placeholder="Anything we should know about your delivery?" className="mt-4 w-full resize-y rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-400" /></section>
       <Link to="/cart" className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-950"><ArrowLeft size={15} />Back to your bag</Link>
@@ -84,8 +99,10 @@ function CheckoutContent() {
       <div className="checkout-coupon"><label htmlFor="checkout-coupon">Have a promotion code?</label><div><Input id="checkout-coupon" value={coupon} maxLength={40} placeholder="Enter code" autoCapitalize="characters" autoComplete="off" disabled={checkout.isPending} aria-invalid={Boolean(couponError)} aria-describedby="checkout-coupon-feedback" onChange={(event) => { setCoupon(event.target.value); setCouponError(''); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyCoupon(); } }} /><Button variant="outline" type="button" onClick={applyCoupon} disabled={checkout.isPending || !coupon.trim()}>Apply</Button></div><p id="checkout-coupon-feedback" role="status">{couponError || (promotion && !promotion.ok ? promotion.message : '')}</p>{promotion?.ok && <div className="checkout-coupon-applied"><span><Check size={13} />{promotion.code} applied</span><button type="button" disabled={checkout.isPending} onClick={() => { setAppliedCode(''); setCoupon(''); setCouponError(''); }}>Remove</button></div>}</div>
       <dl className="mt-5 space-y-3 border-t border-neutral-100 pt-5 text-sm"><div className="flex justify-between"><dt className="text-neutral-500">Subtotal</dt><dd>{displayPrice(total)}</dd></div>{discount > 0 && <div className="flex justify-between"><dt className="text-neutral-500">Promotion discount</dt><dd className="text-emerald-700">−{displayPrice(discount)}</dd></div>}<div className="flex justify-between"><dt className="text-neutral-500">Delivery</dt><dd>Included</dd></div><div className="flex items-center justify-between border-t border-neutral-100 pt-4"><dt className="font-semibold">Total</dt><dd className="text-xl font-semibold tabular-nums">{displayPrice(finalTotal)}</dd></div></dl>
       {gift ? <div className="checkout-gift"><strong>Your complimentary gift</strong><p>{gift.name} · $0.00</p><Link to="/" hash="celebration-gifts">Change gift</Link></div> : currency === 'USD' && finalTotal >= purchaseGiftMinimum ? <div className="checkout-gift"><strong>You’ve unlocked a gift.</strong><Link to="/" hash="celebration-gifts">Choose your complimentary gift</Link></div> : celebrations.data?.selectedGiftId ? <p className="experience-muted">Your gift requires a ${purchaseGiftMinimum} total after discounts. It won’t be included in this order.</p> : null}
+      <div className="checkout-trust"><ShieldCheck size={17} /><span><strong>Secure checkout</strong><small>Your payment details stay protected in this demo.</small></span><LockKeyhole size={14} /></div>
+      <label className="checkout-review-check"><input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} /><span>I’ve reviewed my address, delivery method, and payment details.</span></label>
       {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>}
-      <Button type="submit" disabled={checkout.isPending || !addresses.data?.length || !methods.data?.length} className="mt-6 h-12 w-full gap-2 text-sm">{checkout.isPending ? 'Placing order…' : 'Place order'}<ArrowRight size={16} /></Button>
+      <Button type="submit" disabled={checkout.isPending || !reviewed || !addresses.data?.length || !methods.data?.length} className="mt-6 h-12 w-full gap-2 text-sm">{checkout.isPending ? 'Placing order…' : 'Place order'}<ArrowRight size={16} /></Button>
       <p className="mt-4 text-center text-xs leading-5 text-neutral-400">Review your address and payment method before placing your order.</p>
     </aside>
   </form>;

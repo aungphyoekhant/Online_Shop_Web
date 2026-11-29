@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { reorder, getCurrentUser, updateProfile, updateAddress, removeAddress, cancelReturn, addCartBundle } from '@/data/mock-store';
+import { reorder, cancelOrder, getCurrentUser, updateProfile, updateAddress, removeAddress, cancelReturn, addCartBundle } from '@/data/mock-store';
 import { addAddress, addCartItem, createOrder, createReview, createReturn, deliveryZones, getAddresses, getCart, getNotifications, getOrder, getOrders, getProduct, getReviews, getReturns, markAllNotificationsRead, markNotificationRead, paymentMethods, removeCartItem, submitPayment, updateCartItem, uploadProof } from '@/data/mock-store';
 import { addressSchema, addressInputSchema, profileInputSchema, cartSchema, deliveryZoneSchema, notificationSchema, orderSchema, orderDetailSchema, paymentMethodSchema, returnSchema, reviewSchema, userSchema } from './customer.types';
 
@@ -13,6 +13,7 @@ export function useUpdateProfile() { const client = useQueryClient(); return use
 export function usePaymentMethods() { return useQuery({ queryKey: ['payment-methods'], queryFn: async () => z.array(paymentMethodSchema).parse(paymentMethods) }); }
 export function useDeliveryZones() { return useQuery({ queryKey: ['delivery-zones'], queryFn: async () => z.array(deliveryZoneSchema).parse(deliveryZones) }); }
 export function useOrders(enabled = true) { return useQuery({ queryKey: ['orders'], enabled, queryFn: async () => z.array(orderSchema).parse(getOrders()) }); }
+export function useCancelOrder() { const client = useQueryClient(); return useMutation({ mutationFn: async (id: string) => cancelOrder(id), onSuccess: () => void client.invalidateQueries({ queryKey: ['orders'] }) }); }
 export function useReorder() { const client = useQueryClient(); return useMutation({ mutationFn: async (id: string) => reorder(id), onSuccess: (cart) => client.setQueryData(['cart'], cart) }); }
 export function useAddSetup() { const client = useQueryClient(); return useMutation({ mutationFn: async (variantIds: string[]) => addCartBundle(variantIds), onSuccess: (cart) => client.setQueryData(['cart'], cart) }); }
 export function useOrder(id: string, enabled = true) { return useQuery({ queryKey: ['order', id], enabled, queryFn: async () => { const order = getOrder(id); return order ? orderDetailSchema.parse(order) : null; } }); }
